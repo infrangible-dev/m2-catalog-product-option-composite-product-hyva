@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * @author      Andreas Knollmann
+ * @copyright   Copyright (c) 2014-2026 Softwareentwicklung Andreas Knollmann
+ * @license     http://www.opensource.org/licenses/mit-license.php MIT
+ */
+
+use Infrangible\CatalogProductOptionCompositeProduct\Block\Quote\Item\Bundle\Products\Selection\Options\Type\Product;
+use Magento\ConfigurableProduct\Model\Product\Type\Configurable;
+use Magento\Framework\Escaper;
+
+/** @var Escaper $escaper */
+/** @var Product $block */
+
+$product = $block->getOptionProduct();
+
+if ($product === null) {
+    return;
+}
+
+$isConfigurable = $product->getTypeId() === Configurable::TYPE_CODE;
+$productId = (string)$product->getId();
+$value = $block->getSelectedValue();
+$checked = $block->isSelected();
+$optionId = (string)$block->getOption()->getId();
+$itemId = (string)$block->getItem()->getId();
+$renderer = $block->getOptionRenderer();
+$fieldName = sprintf('cart[%s][options][%s]', $itemId, $optionId);
+$fieldId = sprintf('cart_%s_options_%s', $itemId, $optionId);
+$checkboxId = sprintf('cart_%s_checkbox_options_%s', $itemId, $optionId);
+?>
+<div class="option-product option-product-page">
+    <label class="option-product-title" for="<?= $escaper->escapeHtmlAttr($checkboxId) ?>">
+        <span><?= $escaper->escapeHtml($block->getOption()->getTitle()) ?></span>
+        <?php if ($block->isRequired()): ?>
+            <span class="sup text-sm">*</span>
+        <?php endif; ?>
+    </label>
+    <div class="option-product-control" data-option-id="<?= $escaper->escapeHtmlAttr($optionId) ?>">
+        <input type="hidden"
+               name="<?= $escaper->escapeHtmlAttr($fieldName) ?>"
+               id="<?= $escaper->escapeHtmlAttr($fieldId) ?>"
+               value="<?= $escaper->escapeHtmlAttr($value) ?>">
+        <input type="checkbox"
+               class="product-custom-option form-checkbox<?= $isConfigurable ? ' option-product-hidden' : '' ?>"
+               id="<?= $escaper->escapeHtmlAttr($checkboxId) ?>"
+               value="<?= $escaper->escapeHtmlAttr($checked ? $value : ($isConfigurable ? '' : $productId)) ?>"
+               data-option-id="<?= $escaper->escapeHtmlAttr($optionId . '_' . ($checked ? $value : $productId)) ?>"
+               data-option-product-field="<?= $escaper->escapeHtmlAttr($fieldId) ?>"
+               <?= $isConfigurable ? 'tabindex="-1"' : '' ?>
+               <?= $block->isRequired() ? 'required' : '' ?>
+               <?= $checked ? 'checked' : '' ?>>
+        <?php if ($isConfigurable): ?>
+            <div class="option-product-swatches"
+                 data-option-product="<?= $escaper->escapeHtmlAttr($renderer->getJsonConfig(), false) ?>"
+                 data-swatches="<?= $escaper->escapeHtmlAttr($renderer->getJsonSwatchConfig(), false) ?>"></div>
+        <?php else: ?>
+            <label for="<?= $escaper->escapeHtmlAttr($checkboxId) ?>">
+                <span><?= $escaper->escapeHtml($product->getName()) ?></span>
+                <?= /* @noEscape */ $renderer->formatPrice($block->getOptionPrice()) ?>
+            </label>
+        <?php endif; ?>
+    </div>
+</div>
